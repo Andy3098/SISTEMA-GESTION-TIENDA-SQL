@@ -1,0 +1,129 @@
+-- Primer procedimiento: consultar inventario
+
+USE TIENDA_INFORMATICA;
+
+DELIMITER //
+
+CREATE PROCEDURE SP_CONSULTAR_INVENTARIO()
+BEGIN
+
+    SELECT
+        ID_PRODUCTO,
+        NOMBRE_PRODUCTO,
+        PRECIO,
+        STOCK
+    FROM PRODUCTOS
+    ORDER BY NOMBRE_PRODUCTO;
+
+END //
+
+DELIMITER ;
+
+CALL SP_CONSULTAR_INVENTARIO();
+
+-- Segundo procedimiento: consultar productos con stock bajo
+DELIMITER //
+
+CREATE PROCEDURE SP_PRODUCTOS_STOCK_BAJO(
+    IN P_STOCK_MAXIMO INT
+)
+BEGIN
+
+    SELECT
+        ID_PRODUCTO,
+        NOMBRE_PRODUCTO,
+        STOCK,
+        PRECIO
+
+    FROM PRODUCTOS
+
+    WHERE STOCK <= P_STOCK_MAXIMO
+
+    ORDER BY STOCK ASC;
+
+END //
+
+DELIMITER ;
+
+CALL SP_PRODUCTOS_STOCK_BAJO(10);
+
+-- Tercer procedimiento: registrar una venta automáticamente
+/* Este procedimiento:
+1. Comprueba que exista el cliente.
+2. Comprueba que exista el producto.
+3. Comprueba que haya stock suficiente.
+4. Registra la venta.
+5. Registra el detalle.
+6. Descuenta el inventario.*/
+
+DELIMITER //
+
+CREATE PROCEDURE SP_REGISTRAR_VENTA(
+
+    IN P_ID_CLIENTE INT,
+    IN P_ID_PRODUCTO INT,
+    IN P_CANTIDAD INT
+
+)
+BEGIN
+
+    DECLARE V_PRECIO DECIMAL(10,2);
+    DECLARE V_STOCK INT;
+    DECLARE V_TOTAL DECIMAL(10,2);
+    DECLARE V_ID_VENTA INT;
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    IF P_CANTIDAD <= 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'La cantidad debe ser mayor que cero';
+    END IF;
+
+    SELECT PRECIO, STOCK
+    INTO V_PRECIO, V_STOCK
+    FROM PRODUCTOS
+    WHERE ID_PRODUCTO = P_ID_PRODUCTO
+    FOR UPDATE;
+
+    IF V_STOCK < P_CANTIDAD THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Stock insuficiente';
+    END IF;
+
+    SET V_TOTAL = V_PRECIO * P_CANTIDAD;
+
+    INSERT INTO VENTAS (ID_CLIENTE, TOTAL)
+    VALUES (P_ID_CLIENTE, V_TOTAL);
+
+    SET V_ID_VENTA = LAST_INSERT_ID();
+
+    INSERT INTO DETALLE_VENTAS
+    (ID_VENTA, ID_PRODUCTO, CANTIDAD, PRECIO_UNITARIO)
+    VALUES
+    (V_ID_VENTA, P_ID_PRODUCTO, P_CANTIDAD, V_PRECIO);
+
+    UPDATE PRODUCTOS
+    SET STOCK = STOCK - P_CANTIDAD
+    WHERE ID_PRODUCTO = P_ID_PRODUCTO;
+
+    COMMIT;
+
+    SELECT
+        V_ID_VENTA AS NUMERO_VENTA,
+        V_TOTAL AS TOTAL_VENTA,
+        P_CANTIDAD AS UNIDADES_VENDIDAS,
+        V_STOCK - P_CANTIDAD AS STOCK_RESTANTE;
+
+END //
+
+DELIMITER ;
+
+CALL SP_REGISTRAR_VENTA(1, 2, 3);
+
+
