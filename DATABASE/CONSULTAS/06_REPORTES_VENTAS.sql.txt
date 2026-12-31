@@ -1,0 +1,198 @@
+USE TIENDA_INFORMATICA;
+
+-- Reporte: total de ventas realizadas
+/*Comando	Función
+COUNT()	Cuenta registros.
+SUM()	Suma valores.
+AVG()	Calcula promedios.*/
+SELECT
+    COUNT(*) AS CANTIDAD_VENTAS,
+    SUM(TOTAL) AS TOTAL_VENDIDO,
+    AVG(TOTAL) AS PROMEDIO_VENTA
+
+
+-- Reporte: productos más vendidos
+-- Aquí utilizamos GROUP BY para agrupar las ventas por producto.
+
+SELECT
+
+    P.NOMBRE_PRODUCTO,
+    SUM(D.CANTIDAD) AS TOTAL_UNIDADES_VENDIDAS,
+    SUM(D.CANTIDAD * D.PRECIO_UNITARIO) AS TOTAL_RECAUDADO
+
+FROM DETALLE_VENTAS D
+
+INNER JOIN PRODUCTOS P
+ON D.ID_PRODUCTO = P.ID_PRODUCTO
+
+GROUP BY
+    P.ID_PRODUCTO,
+    P.NOMBRE_PRODUCTO
+
+ORDER BY TOTAL_UNIDADES_VENDIDAS DESC;
+
+
+-- clientes que más compran
+-- Esto permite identificar a nuestros mejores clientes según el importe comprado.
+SELECT
+
+    C.NOMBRE,
+    COUNT(V.ID_VENTA) AS CANTIDAD_COMPRAS,
+    SUM(V.TOTAL) AS TOTAL_COMPRADO
+
+FROM CLIENTES C
+
+INNER JOIN VENTAS V
+ON C.ID_CLIENTE = V.ID_CLIENTE
+
+GROUP BY
+    C.ID_CLIENTE,
+    C.NOMBRE
+
+ORDER BY TOTAL_COMPRADO DESC;
+
+-- inventario valorizado
+-- Ahora queremos saber cuánto dinero representa nuestro inventario actual.
+SELECT
+
+    NOMBRE_PRODUCTO,
+    PRECIO,
+    STOCK,
+    PRECIO * STOCK AS VALOR_INVENTARIO
+
+FROM PRODUCTOS
+
+ORDER BY VALOR_INVENTARIO DESC;
+
+-- ventas por cliente y producto
+-- Vamos a combinar cuatro tablas.
+
+SELECT
+
+    V.ID_VENTA,
+    C.NOMBRE AS CLIENTE,
+    P.NOMBRE_PRODUCTO AS PRODUCTO,
+    D.CANTIDAD,
+    D.PRECIO_UNITARIO,
+    D.CANTIDAD * D.PRECIO_UNITARIO AS SUBTOTAL,
+    V.FECHA_VENTA
+
+FROM VENTAS V
+
+INNER JOIN CLIENTES C
+ON V.ID_CLIENTE = C.ID_CLIENTE
+
+INNER JOIN DETALLE_VENTAS D
+ON V.ID_VENTA = D.ID_VENTA
+
+INNER JOIN PRODUCTOS P
+ON D.ID_PRODUCTO = P.ID_PRODUCTO
+
+ORDER BY V.FECHA_VENTA DESC;
+
+-- ------------------------------------------------ -- 
+-- Consultas --
+-- Esto muestra solamente los productos cuyo inventario sea inferior a 10 unidades.
+SELECT
+    NOMBRE_PRODUCTO,
+    STOCK
+FROM PRODUCTOS
+WHERE STOCK <= 10;
+
+
+-- identificar productos agotados
+SELECT
+    ID_PRODUCTO,
+    NOMBRE_PRODUCTO,
+    STOCK
+
+FROM PRODUCTOS
+WHERE STOCK = 0;
+
+-- Calcular el valor total del inventario
+
+/*- PRECIO: valor de cada producto.
+- STOCK: unidades disponibles.
+- PRECIO * STOCK: valor total de cada producto en bodega.
+- SUM(): suma el valor de todos los productos.*/
+SELECT
+    SUM(PRECIO * STOCK) AS VALOR_TOTAL_INVENTARIO
+FROM PRODUCTOS;
+
+-- Productos con stock bajo
+-- consulta para mostrar productos con menos de 10 unidades:
+SELECT
+    ID_PRODUCTO,
+    NOMBRE_PRODUCTO,
+    PRECIO,
+    STOCK
+FROM PRODUCTOS
+WHERE STOCK < 10;
+
+-- mostrar los productos desde el que tiene menos stock hasta el que tiene más (menor a mayor).
+/*- ASC: menor a mayor.
+- DESC: mayor a menor.
+- GROUP BY: agrupa registros según un campo.*/
+
+SELECT
+    ID_PRODUCTO,
+    NOMBRE_PRODUCTO,
+    STOCK
+FROM PRODUCTOS
+ORDER BY STOCK ASC;
+
+-- reporte de ventas
+/*combinar las tablas VENTAS, CLIENTES y DETALLE_VENTAS.
+
+Queremos obtener:
+- ID de la venta.
+- Nombre del cliente.
+- Fecha de la venta.
+- Total de la venta.*/
+SELECT
+    V.ID_VENTA,
+    C.NOMBRE AS CLIENTE,
+    V.FECHA_VENTA,
+    V.TOTAL
+FROM VENTAS V
+INNER JOIN CLIENTES C
+    ON V.ID_CLIENTE = C.ID_CLIENTE;
+    
+    -- reporte de ventas por cliente
+    /*- COUNT(): cuenta cuántas ventas realizó cada cliente.
+- SUM(): suma el dinero de sus ventas.
+- GROUP BY: agrupa las ventas por cliente.
+- ORDER BY DESC: muestra primero al cliente que más compró.*/
+    SELECT
+    C.ID_CLIENTE,
+    C.NOMBRE AS CLIENTE,
+    COUNT(V.ID_VENTA) AS CANTIDAD_VENTAS,
+    SUM(V.TOTAL) AS TOTAL_COMPRADO
+FROM CLIENTES C
+INNER JOIN VENTAS V
+    ON C.ID_CLIENTE = V.ID_CLIENTE
+GROUP BY
+    C.ID_CLIENTE,
+    C.NOMBRE
+ORDER BY TOTAL_COMPRADO DESC;
+
+-- identificar al cliente que más compra
+-- Ahora vamos a utilizar GROUP BY, SUM() y ORDER BY para generar un ranking de clientes.
+-- ¿Qué hace LIMIT 5? Muestra solamente los primeros cinco clientes del ranking.
+SELECT
+    C.NOMBRE AS CLIENTE,
+    COUNT(V.ID_VENTA) AS NUMERO_VENTAS,
+    SUM(V.TOTAL) AS TOTAL_COMPRADO
+FROM CLIENTES C
+INNER JOIN VENTAS V
+    ON C.ID_CLIENTE = V.ID_CLIENTE
+GROUP BY C.ID_CLIENTE, C.NOMBRE
+ORDER BY TOTAL_COMPRADO DESC
+LIMIT 5;
+
+    
+
+
+
+
+
