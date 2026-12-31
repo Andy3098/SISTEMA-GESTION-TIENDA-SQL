@@ -1,0 +1,12 @@
+-- Esta consulta combina información de dos tablas para mostrarnos los productos junto con su categoría.
+SELECT
+    P.ID_PRODUCTO,
+    P.NOMBRE_PRODUCTO,
+    P.PRECIO,
+    P.STOCK,
+    C.NOMBRE_CATEGORIA
+
+FROM PRODUCTOS P
+
+INNER JOIN CATEGORIAS C
+ON P.ID_CATEGORIA = C.ID_CATEGORIA;
