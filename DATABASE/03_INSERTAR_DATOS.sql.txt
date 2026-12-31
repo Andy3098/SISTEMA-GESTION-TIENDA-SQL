@@ -1,0 +1,37 @@
+USE TIENDA_INFORMATICA;
+
+SELECT * FROM CLIENTES;
+SELECT * FROM PRODUCTOS;
+SELECT * FROM CATEGORIAS;
+
+INSERT INTO CATEGORIAS
+(NOMBRE_CATEGORIA, DESCRIPCION)
+VALUES
+('Computadores', 'Equipos de escritorio y notebooks'),
+('Perifericos', 'Teclados, mouse y accesorios'),
+('Almacenamiento', 'Discos duros y unidades SSD'),
+('Redes', 'Routers y dispositivos de red');
+
+INSERT INTO CLIENTES
+(NOMBRE, RUT, TELEFONO, EMAIL, DIRECCION)
+VALUES
+('Juan Perez', '11111111-1', '991111111',
+ 'juan@gmail.com', 'Santiago'),
+
+('Maria Gonzalez', '22222222-2', '992222222',
+ 'maria@gmail.com', 'Providencia'),
+
+('Pedro Soto', '33333333-3', '993333333',
+ 'pedro@gmail.com', 'Maipu'),
+
+('Ana Torres', '44444444-4', '994444444',
+ 'ana@gmail.com', 'Las Condes');
+ 
+ INSERT INTO PRODUCTOS
+(NOMBRE_PRODUCTO, PRECIO, STOCK, ID_CATEGORIA)
+VALUES
+('Notebook Lenovo', 550000, 10, 1),
+('Mouse Logitech', 15000, 25, 2),
+('Teclado Gamer', 30000, 15, 2),
+('Disco SSD 1TB', 75000, 8, 3),
+('Router TP-Link', 45000, 12, 4);
